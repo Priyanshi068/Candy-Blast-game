@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Candy Blast – Leaderboard</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="leaderboard-body">
+
+    <div class="bg-candies" aria-hidden="true">
+        <span class="bg-candy bc2">🍬</span>
+        <span class="bg-candy bc4">🍭</span>
+        <span class="bg-candy bc6">🍡</span>
+        <span class="bg-candy bc8">🍬</span>
+    </div>
+
+    <div class="page-wrapper">
+        <header class="page-header">
+            <a href="dashboard.html" class="btn-back">← Back</a>
+            <h2 class="page-title">🏅 Leaderboard</h2>
+            <div></div>
+        </header>
+
+        <div class="leaderboard-card">
+            <div class="lb-header-row">
+                <span class="lb-col-rank">Rank</span>
+                <span class="lb-col-name">Player</span>
+                <span class="lb-col-level">Level</span>
+                <span class="lb-col-score">Score</span>
+            </div>
+            <div id="lbRows">
+                <div class="lb-empty">Loading scores...</div>
+            </div>
+        </div>
+
+        <div class="lb-info">
+            <p>Scores are saved from your device. Play more levels to climb the board!</p>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const name = localStorage.getItem('candy_playerName');
+            if (!name) { window.location.href = 'index.html'; return; }
+            initLeaderboard(name, false);
+        });
+    </script>
+</body>
+</html>

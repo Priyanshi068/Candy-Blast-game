@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Candy Blast – Play</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="game-body">
+
+    <!-- HUD -->
+    <header class="game-hud">
+        <div class="hud-left">
+            <button class="hud-btn" onclick="goHome()" title="Home">🏠</button>
+            <button class="hud-btn" onclick="pauseGame()" id="pauseBtn" title="Pause">⏸️</button>
+        </div>
+        <div class="hud-center">
+            <div class="hud-stat">
+                <div class="hud-label">Level</div>
+                <div class="hud-value" id="hudLevel">1</div>
+            </div>
+            <div class="hud-stat">
+                <div class="hud-label">Score</div>
+                <div class="hud-value" id="hudScore">0</div>
+            </div>
+            <div class="hud-stat">
+                <div class="hud-label">Target</div>
+                <div class="hud-value" id="hudTarget">300</div>
+            </div>
+            <div class="hud-stat">
+                <div class="hud-label">Moves</div>
+                <div class="hud-value" id="hudMoves">25</div>
+            </div>
+        </div>
+        <div class="hud-right">
+            <button class="hud-btn" onclick="restartGame()" title="Restart">🔄</button>
+            <button class="hud-btn" onclick="toggleSound()" id="soundBtn" title="Sound">🔊</button>
+        </div>
+    </header>
+
+    <!-- Progress Bar -->
+    <div class="progress-bar-wrapper">
+        <div class="progress-bar-track">
+            <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+            <span class="progress-stars" id="progressStars">☆☆☆</span>
+        </div>
+    </div>
+
+    <!-- Game Area -->
+    <main class="game-area">
+        <div class="boosters-bar">
+            <button class="booster-btn" id="hammerBtn" onclick="activateBooster('hammer')" title="Remove 1 candy">
+                <span class="booster-icon">🔨</span>
+                <span class="booster-label">Hammer</span>
+                <span class="booster-count" id="hammerCount">3</span>
+            </button>
+            <button class="booster-btn" id="shuffleBtn" onclick="activateBooster('shuffle')" title="Shuffle board">
+                <span class="booster-icon">🔀</span>
+                <span class="booster-label">Shuffle</span>
+                <span class="booster-count" id="shuffleCount">3</span>
+            </button>
+            <button class="booster-btn" id="extraMovesBtn" onclick="activateBooster('extraMoves')" title="+5 moves">
+                <span class="booster-icon">⚡</span>
+                <span class="booster-label">+5 Moves</span>
+                <span class="booster-count" id="extraMovesCount">3</span>
+            </button>
+        </div>
+
+        <div class="board-container">
+            <div class="game-board" id="gameBoard"></div>
+        </div>
+    </main>
+
+    <!-- Pause Modal -->
+    <div class="modal-overlay" id="pauseModal">
+        <div class="modal-box modal-pause">
+            <h3 class="modal-title">⏸️ Game Paused</h3>
+            <button class="btn-modal-action" onclick="resumeGame()">▶ Resume</button>
+            <button class="btn-modal-action" onclick="restartGame()">🔄 Restart</button>
+            <a href="levels.html" class="btn-modal-action">🗺️ Levels</a>
+            <a href="dashboard.html" class="btn-modal-action btn-secondary">🏠 Home</a>
+        </div>
+    </div>
+
+    <!-- Victory Modal -->
+    <div class="modal-overlay" id="victoryModal">
+        <div class="modal-box modal-victory">
+            <div class="victory-confetti" id="confettiArea"></div>
+            <div class="victory-title">🎉 Level Complete!</div>
+            <div class="victory-stars" id="victoryStars">⭐⭐⭐</div>
+            <div class="victory-stats">
+                <div class="vs-row"><span>Final Score</span><strong id="victoryScore">0</strong></div>
+                <div class="vs-row"><span>Target</span><strong id="victoryTarget">300</strong></div>
+                <div class="vs-row coins-row"><span>🪙 Coins Earned</span><strong id="victoryCoins">0</strong></div>
+            </div>
+            <div class="victory-btns">
+                <button class="btn-modal-action btn-gold" id="nextLevelBtn" onclick="goNextLevel()">Next Level ▶</button>
+                <button class="btn-modal-action" onclick="restartGame()">🔄 Replay</button>
+                <a href="dashboard.html" class="btn-modal-action btn-secondary">🏠 Home</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Over Modal -->
+    <div class="modal-overlay" id="gameOverModal">
+        <div class="modal-box modal-gameover">
+            <div class="gameover-title">💔 Game Over</div>
+            <p class="gameover-msg">You ran out of moves!</p>
+            <div class="vs-row"><span>Your Score</span><strong id="gameoverScore">0</strong></div>
+            <div class="vs-row"><span>Target Was</span><strong id="gameoverTarget">300</strong></div>
+            <div class="gameover-btns">
+                <button class="btn-modal-action btn-gold" onclick="restartGame()">🔄 Try Again</button>
+                <a href="levels.html" class="btn-modal-action">🗺️ Levels</a>
+                <a href="dashboard.html" class="btn-modal-action btn-secondary">🏠 Home</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="special-hint" id="specialHint"></div>
+
+    <script src="js/script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const name = localStorage.getItem('candy_playerName');
+            if (!name) { window.location.href = 'index.html'; return; }
+
+            // Get level from URL: game.html?level=3
+            const params = new URLSearchParams(window.location.search);
+            const level  = Math.min(15, Math.max(1, parseInt(params.get('level')) || 1));
+
+            // Check if level is unlocked
+            const data = loadGameData();
+            if (!data.unlockedLevels.includes(level) && level !== 1) {
+                alert('Level ' + level + ' is locked!');
+                window.location.href = 'levels.html';
+                return;
+            }
+
+            initGame(level);
+        });
+    </script>
+</body>
+</html>

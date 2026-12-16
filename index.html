@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Candy Blast – Enter Your Name</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="entry-body">
+
+    <div class="bg-candies" aria-hidden="true">
+        <span class="bg-candy bc1">🍭</span>
+        <span class="bg-candy bc2">🍬</span>
+        <span class="bg-candy bc3">🍫</span>
+        <span class="bg-candy bc4">🍭</span>
+        <span class="bg-candy bc5">🍬</span>
+        <span class="bg-candy bc6">🍡</span>
+        <span class="bg-candy bc7">🍭</span>
+        <span class="bg-candy bc8">🍬</span>
+    </div>
+
+    <div class="entry-container">
+        <div class="entry-card">
+            <div class="entry-logo">
+                <div class="logo-icon">🍭</div>
+                <h1 class="logo-title">CANDY BLAST</h1>
+                <p class="logo-sub">Match 3 Puzzle Adventure</p>
+            </div>
+
+            <div class="name-form">
+                <label class="form-label">Enter Your Name to Play</label>
+                <input
+                    type="text"
+                    id="player_name"
+                    class="name-input"
+                    placeholder="Your Name..."
+                    maxlength="20"
+                    autocomplete="off"
+                >
+                <button class="btn-start" onclick="startGame()">
+                    <span>🚀 Start Playing!</span>
+                </button>
+            </div>
+
+            <p class="entry-hint">Your progress will be saved automatically.</p>
+        </div>
+    </div>
+
+    <script>
+        // Check if player already has a name saved
+        window.onload = function() {
+            const name = localStorage.getItem('candy_playerName');
+            if (name) {
+                window.location.href = 'dashboard.html';
+            }
+        };
+
+        function startGame() {
+            const name = document.getElementById('player_name').value.trim();
+            if (!name) {
+                document.getElementById('player_name').style.borderColor = '#FF4757';
+                document.getElementById('player_name').placeholder = 'Please enter your name!';
+                return;
+            }
+            localStorage.setItem('candy_playerName', name);
+            window.location.href = 'dashboard.html';
+        }
+
+        // Allow Enter key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') startGame();
+        });
+    </script>
+</body>
+</html>
